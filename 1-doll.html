@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>بيت العروسة</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(#ffd6ea,#e9d9ff 60%,#d6f0ff);min-height:100vh;color:#4a3a5a}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;gap:6px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;color:#d6336c}
+.btn{font-family:inherit;font-size:17px;border:0;border-radius:18px;padding:8px 16px;background:#fff;color:#d6336c;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer}
+.btn.on{background:#d6336c;color:#fff}
+.btn:active{transform:translateY(2px)}
+a.btn{text-decoration:none;display:inline-block}
+#dollView{display:grid;grid-template-columns:1fr;gap:8px;padding:0 10px 20px;max-width:980px;margin:auto}
+#stage{background:linear-gradient(#fff7fb,#ffe4f1);border-radius:24px;box-shadow:inset 0 0 0 4px #fff,0 6px 0 rgba(0,0,0,.1);height:44vh;min-height:280px;display:flex;align-items:center;justify-content:center;position:relative}
+#stage svg{height:100%;max-width:100%}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px}
+.tab{flex:none;font-family:inherit;font-size:16px;border:0;border-radius:16px;padding:8px 12px;background:#fff;color:#7a4a8a;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;white-space:nowrap}
+.tab.on{background:#ab47bc;color:#fff}
+#panel{background:rgba(255,255,255,.75);border-radius:20px;padding:10px;min-height:150px}
+.lbl{font-size:15px;font-weight:bold;margin:6px 4px 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);cursor:pointer}
+.sw.on{outline:4px solid #d6336c}
+.th{width:78px;height:92px;border-radius:14px;background:#fff;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.15);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px}
+.th svg{width:100%;height:100%}
+.th.on{outline:4px solid #d6336c}
+#houseView{display:none;padding:0 10px 20px;max-width:980px;margin:auto}
+#scene{width:100%;aspect-ratio:8/5;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.12);background:#fff;touch-action:none;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+#pal{display:flex;flex-wrap:wrap;gap:8px;background:rgba(255,255,255,.75);border-radius:20px;padding:10px}
+.it{width:84px;height:84px;border-radius:14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);cursor:pointer;position:relative;overflow:hidden}
+.it svg{width:100%;height:100%}
+.it span{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:12px;background:rgba(255,255,255,.85)}
+</style>
+</head>
+<body>
+<div class="top">
+ <h1>👑 بيت العروسة</h1>
+ <div>
+  <button class="btn on" id="bD" onclick="view('d')">👗 العروسة</button>
+  <button class="btn" id="bH" onclick="view('h')">🏠 البيت</button>
+  <button class="btn" id="bV" onclick="togVoice()">🔊</button> <a class="btn" href="./">⬅ الألعاب</a>
+ </div>
+</div>
+
+<div id="dollView">
+ <div id="stage"><svg id="dsv" viewBox="0 0 200 360"></svg></div>
+ <div class="bar"><button class="btn" onclick="rnd()">🎲 عروسة عشوائية</button><button class="btn" onclick="toHouse()">🏠 خدها البيت</button></div>
+ <div class="tabs" id="tabs"></div>
+ <div id="panel"></div>
+</div>
+
+<div id="houseView">
+ <svg id="scene" viewBox="0 0 800 500"></svg>
+ <div class="bar" id="rooms"></div>
+ <div class="bar" id="ctl"></div>
+ <div class="bar" id="decor"></div>
+ <div id="pal"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SK=['#fde0c8','#f5c9a0','#e3ad7e','#c68642','#8d5524','#5c3a21'];
+const HC=['#2b1b12','#5a3825','#8b5a2b','#d9a441','#f0d27a','#c0392b','#e86aa6','#7b4fd6','#3a8fd9'];
+const EC=['#5a3825','#2b6cb0','#2f855a','#6b46c1','#1a1a1a','#b7791f'];
+const CL=['#f06292','#ba68c8','#7986cb','#4fc3f7','#4db6ac','#81c784','#ffd54f','#ffb74d','#e57373','#ffffff','#90a4ae','#8d6e63'];
+const LIP=['#e05577','#c2185b','#e57373','#8e2a3a','#ff8a65'];
+const BL=['#ff8fa3','#ffab91','#f48fb1'];
+const SHD=['#b388eb','#64b5f6','#f48fb1','#81c784','#ffd54f'];
+function shade(h,a){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.max(0,Math.min(255,Math.round(x*(1-a))));return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+let st={skin:1,eye:0,face:0,hair:0,hc:2,out:0,c1:0,c2:5,sc:0,scc:3,bag:0,acc:[],lip:-1,bl:-1,sh:-1};
+try{const s=localStorage.getItem('dollst');if(s)st=Object.assign(st,JSON.parse(s))}catch(e){}
+
+/* ---------- doll drawing ---------- */
+const HAIRN=['طويل ناعم','طويل مموج','ذيل حصان','ضفيرتين','كعكة','قصير','ضفيرتين عالية','كيرلي'];
+function hairBack(i,c){const d=shade(c,.12);
+ switch(i){
+ case 0:return `<path d="M56 90 Q52 36 100 34 Q148 36 144 90 L152 248 Q100 262 48 248Z" fill="${c}"/>`;
+ case 1:return `<path d="M56 90 Q52 36 100 34 Q148 36 144 90 Q160 130 146 160 Q158 200 150 250 Q128 236 100 252 Q72 236 50 250 Q42 200 54 160 Q40 130 56 90Z" fill="${c}"/>`;
+ case 2:return `<path d="M60 80 Q60 36 100 34 Q140 36 140 80Z" fill="${c}"/><path d="M132 52 Q186 40 176 130 Q172 190 150 176 Q166 120 128 78Z" fill="${c}"/><circle cx="134" cy="60" r="7" fill="#ff6fa5"/>`;
+ case 3:{let s=`<path d="M56 90 Q52 36 100 34 Q148 36 144 90 L140 130 L60 130Z" fill="${c}"/>`;for(let k=0;k<6;k++){s+=`<ellipse cx="58" cy="${132+k*20}" rx="10" ry="12" fill="${k%2?d:c}"/><ellipse cx="142" cy="${132+k*20}" rx="10" ry="12" fill="${k%2?d:c}"/>`}return s+`<circle cx="58" cy="250" r="6" fill="#ff6fa5"/><circle cx="142" cy="250" r="6" fill="#ff6fa5"/>`}
+ case 4:return `<circle cx="100" cy="26" r="21" fill="${c}"/><circle cx="100" cy="26" r="11" fill="${d}"/><path d="M56 90 Q52 36 100 34 Q148 36 144 90Z" fill="${c}"/>`;
+ case 5:return `<path d="M54 92 Q50 34 100 32 Q150 34 146 92 L150 150 Q100 162 50 150Z" fill="${c}"/>`;
+ case 6:return `<path d="M56 90 Q52 36 100 34 Q148 36 144 90Z" fill="${c}"/><circle cx="46" cy="72" r="20" fill="${c}"/><circle cx="154" cy="72" r="20" fill="${c}"/><path d="M36 84 Q14 150 42 196 Q60 150 56 100Z" fill="${c}"/><path d="M164 84 Q186 150 158 196 Q140 150 144 100Z" fill="${c}"/><circle cx="46" cy="76" r="6" fill="#ff6fa5"/><circle cx="154" cy="76" r="6" fill="#ff6fa5"/>`;
+ default:{let s='';[[60,60,22],[140,60,22],[100,36,24],[46,104,18],[154,104,18],[76,40,20],[124,40,20],[44,70,18],[156,70,18]].forEach(a=>s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${c}"/>`);return s}
+ }}
+function hairFront(i,c){const cap=`<path d="M57 92 Q52 38 100 36 Q148 38 143 92 Q138 62 112 58 Q96 74 78 66 Q62 72 57 92Z" fill="${c}"/>`;
+ return cap+`<path d="M70 52 Q100 40 128 52" stroke="${shade(c,-.25)}" stroke-width="3" fill="none" opacity=".6"/>`}
+
+function sleeves(c,skin,len=92){let s='';[54,126].forEach(x=>{s+=`<rect x="${x}" y="138" width="20" height="${len}" rx="10" fill="${c}"/><circle cx="${x+10}" cy="${138+len+3}" r="8" fill="${skin}"/>`});return s}
+const OUTN=['فستان طويل','بلوزة وتنورة','بلوزة وبنطلون','عباية','فستان أميرة','هودي وبنطلون'];
+function outfit(i,c1,c2,skin){const d1=shade(c1,.18),d2=shade(c2,.2);const shoes=`<ellipse cx="78" cy="343" rx="17" ry="8" fill="${d2}"/><ellipse cx="122" cy="343" rx="17" ry="8" fill="${d2}"/>`;
+ switch(i){
+ case 0:return shoes+`<path d="M72 138 L128 138 L134 200 L152 334 L48 334 L66 200Z" fill="${c1}"/><rect x="66" y="196" width="68" height="9" fill="${c2}"/><path d="M48 326 L152 326 L152 334 L48 334Z" fill="${c2}"/>`+sleeves(c1,skin)+`<path d="M86 138 Q100 152 114 138" fill="${skin}"/>`;
+ case 1:return shoes+`<path d="M66 200 L134 200 L152 330 L48 330Z" fill="${c2}"/>`+[70,85,100,115,130].map(x=>`<path d="M${x} 205 L${x+(x-100)*.35} 328" stroke="${d2}" stroke-width="2"/>`).join('')+`<path d="M72 138 L128 138 L133 210 L67 210Z" fill="${c1}"/>`+sleeves(c1,skin)+`<path d="M86 138 Q100 154 114 138" fill="${skin}"/><circle cx="100" cy="170" r="4" fill="${c2}"/>`;
+ case 2:return shoes+`<path d="M68 208 L101 208 L98 336 L56 336Z" fill="${c2}"/><path d="M132 208 L99 208 L102 336 L144 336Z" fill="${c2}"/><path d="M72 138 L128 138 L133 216 L67 216Z" fill="${c1}"/>`+sleeves(c1,skin)+`<path d="M86 138 Q100 152 114 138" fill="${skin}"/><rect x="67" y="210" width="66" height="7" fill="${d1}"/>`;
+ case 3:return shoes+`<path d="M72 138 L128 138 L134 200 L150 332 L50 332 L66 200Z" fill="${c2}"/><path d="M70 138 L98 138 L92 338 L40 338Z" fill="${c1}"/><path d="M130 138 L102 138 L108 338 L160 338Z" fill="${c1}"/><path d="M98 138 L92 338 M102 138 L108 338" stroke="${d1}" stroke-width="2"/>`+sleeves(c1,skin,98).replace(/rx="10"/g,'rx="9"')+`<path d="M88 138 Q100 150 112 138" fill="${skin}"/>`;
+ case 4:return shoes+`<path d="M68 185 L132 185 L174 332 L26 332Z" fill="${c2}"/><circle cx="60" cy="280" r="3" fill="#fff" opacity=".8"/><circle cx="100" cy="300" r="3" fill="#fff" opacity=".8"/><circle cx="140" cy="270" r="3" fill="#fff" opacity=".8"/><circle cx="82" cy="240" r="3" fill="#fff" opacity=".8"/><circle cx="125" cy="230" r="3" fill="#fff" opacity=".8"/><path d="M72 138 L128 138 L132 190 L68 190Z" fill="${c1}"/><rect x="68" y="184" width="64" height="8" fill="${d1}"/><path d="M100 188 L82 176 L82 200Z M100 188 L118 176 L118 200Z" fill="${c1}"/>`+`<circle cx="64" cy="146" r="15" fill="${c1}"/><circle cx="136" cy="146" r="15" fill="${c1}"/>`+sleeves(c1,skin,96)+`<path d="M86 138 Q100 152 114 138" fill="${skin}"/>`;
+ default:return shoes+`<path d="M68 212 L101 212 L98 336 L58 336Z" fill="${c2}"/><path d="M132 212 L99 212 L102 336 L142 336Z" fill="${c2}"/><path d="M70 138 L130 138 L134 218 L66 218Z" fill="${c1}"/><path d="M84 138 Q100 168 116 138 Q100 150 84 138Z" fill="${d1}"/><rect x="84" y="190" width="32" height="18" rx="5" fill="${d1}"/>`+sleeves(c1,skin)+`<path d="M92 138 Q100 146 108 138" fill="${skin}"/>`;
+ }}
+const BAGN=['بدون','شنطة ظهر','شنطة يد','شنطة كتف'];
+function bagBack(b){return b==1?`<rect x="62" y="148" width="76" height="92" rx="16" fill="#7e57c2"/>`:''}
+function bagFront(b){
+ if(b==1)return `<path d="M78 140 L78 200 M122 140 L122 200" stroke="#5e3fa5" stroke-width="7" stroke-linecap="round"/><rect x="82" y="214" width="36" height="20" rx="6" fill="#9575cd"/>`;
+ if(b==2)return `<path d="M122 244 Q122 220 138 220 Q154 220 154 244" stroke="#8b5a2b" stroke-width="3" fill="none"/><rect x="118" y="242" width="40" height="30" rx="7" fill="#e57399"/><circle cx="138" cy="257" r="4" fill="#ffd54f"/>`;
+ if(b==3)return `<path d="M76 140 L134 232" stroke="#8b5a2b" stroke-width="4"/><rect x="118" y="226" width="40" height="30" rx="7" fill="#4db6ac"/><rect x="118" y="226" width="40" height="11" rx="5" fill="#2f9a8f"/>`;
+ return ''}
+const ACCN=['تاج','فيونكة','نظارة','حلق','عقد','وردة'];
+function accessories(acc,sc,skin){let s='';
+ if(acc.includes(3)&&!sc)s+=`<circle cx="60" cy="112" r="5" fill="#ffd54f"/><circle cx="140" cy="112" r="5" fill="#ffd54f"/>`;
+ if(acc.includes(4))s+=`<path d="M84 134 Q100 160 116 134" stroke="#ffd54f" stroke-width="3" fill="none"/><circle cx="100" cy="152" r="5" fill="#f06292"/>`;
+ if(acc.includes(2))s+=`<circle cx="84" cy="94" r="14" fill="#fff" fill-opacity=".25" stroke="#7b1fa2" stroke-width="3"/><circle cx="116" cy="94" r="14" fill="#fff" fill-opacity=".25" stroke="#7b1fa2" stroke-width="3"/><path d="M98 94 L102 94" stroke="#7b1fa2" stroke-width="3"/>`;
+ if(acc.includes(0))s+=`<path d="M70 46 L72 20 L86 34 L100 14 L114 34 L128 20 L130 46Z" fill="#ffd54f" stroke="#e0a800" stroke-width="2"/><circle cx="100" cy="30" r="4" fill="#e53935"/><circle cx="78" cy="30" r="3" fill="#42a5f5"/><circle cx="122" cy="30" r="3" fill="#66bb6a"/>`;
+ if(acc.includes(1))s+=`<path d="M128 52 L156 38 L156 66Z M128 52 L100 38 L100 66Z" fill="#ff6fa5" transform="translate(12 -4) scale(.8) translate(26 13)"/><circle cx="148" cy="52" r="6" fill="#d6336c"/>`;
+ if(acc.includes(5))s+=`<g transform="translate(72 52)"><circle cx="0" cy="-8" r="6" fill="#ff8fb1"/><circle cx="8" cy="0" r="6" fill="#ff8fb1"/><circle cx="0" cy="8" r="6" fill="#ff8fb1"/><circle cx="-8" cy="0" r="6" fill="#ff8fb1"/><circle r="5" fill="#ffd54f"/></g>`;
+ return s}
+function face(st){const skin=SK[st.skin],ec=EC[st.eye],hc=HC[st.hc];let e='';
+ const lipc=st.lip>=0?LIP[st.lip]:'#e8808a';
+ if(st.sh>=0)e+=`<ellipse cx="84" cy="85" rx="10" ry="5" fill="${SHD[st.sh]}" opacity=".7"/><ellipse cx="116" cy="85" rx="10" ry="5" fill="${SHD[st.sh]}" opacity=".7"/>`;
+ if(st.face==2){e+=`<path d="M76 96 Q84 86 92 96" stroke="#3a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M108 96 Q116 86 124 96" stroke="#3a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+ else{const rx=st.face==1?7.5:6,ry=st.face==1?9.5:8;[84,116].forEach(x=>{e+=`<ellipse cx="${x}" cy="94" rx="${rx+1.5}" ry="${ry+1}" fill="#fff"/><ellipse cx="${x}" cy="95" rx="${rx}" ry="${ry}" fill="${ec}"/><circle cx="${x}" cy="95" r="3.2" fill="#111"/><circle cx="${x+2}" cy="91" r="2" fill="#fff"/><path d="M${x-9} 90 Q${x} ${84-ry/4} ${x+9} 90" stroke="#2a1a1a" stroke-width="2.2" fill="none"/>`})}
+ e+=`<path d="M75 79 Q84 74 93 78 M107 78 Q116 74 125 79" stroke="${shade(hc,.2)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ e+=`<path d="M99 101 Q97 105 101 106" stroke="${shade(skin,.25)}" stroke-width="1.8" fill="none"/>`;
+ if(st.bl>=0)e+=`<circle cx="72" cy="104" r="8" fill="${BL[st.bl]}" opacity=".55"/><circle cx="128" cy="104" r="8" fill="${BL[st.bl]}" opacity=".55"/>`;
+ else e+=`<circle cx="72" cy="104" r="7" fill="#ff8fa3" opacity=".25"/><circle cx="128" cy="104" r="7" fill="#ff8fa3" opacity=".25"/>`;
+ e+=st.face==1?`<path d="M90 111 Q100 124 110 111Z" fill="${lipc}"/><path d="M95 114 Q100 119 105 114" fill="#fff" opacity=".7"/>`
+  :(st.lip>=0?`<path d="M91 111 Q100 120 109 111 Q100 114 91 111Z" fill="${lipc}" stroke="${lipc}" stroke-width="2" stroke-linejoin="round"/>`:`<path d="M91 111 Q100 119 109 111" stroke="${lipc}" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+ return e}
+function doll(st){const skin=SK[st.skin],hc=HC[st.hc],c1=CL[st.c1],c2=CL[st.c2],sc=st.sc>0,scol=CL[st.scc];let s='';
+ s+=bagBack(st.bag);
+ if(!sc)s+=hairBack(st.hair,hc);
+ s+=`<rect x="92" y="118" width="16" height="28" fill="${shade(skin,.06)}"/>`;
+ s+=outfit(st.out,c1,c2,skin);
+ if(sc){s+=`<path d="M48 92 Q44 28 100 28 Q156 28 152 92 Q160 150 156 192 Q100 206 44 192 Q40 150 48 92Z" fill="${scol}"/>`;
+  if(st.sc==2)for(let k=0;k<14;k++){const a=k*1.7;s+=`<circle cx="${100+Math.cos(a)*48*((k%3)+1)/3.2}" cy="${150+Math.sin(a*2.1)*38}" r="3" fill="#fff" opacity=".8"/>`}
+  s+=`<path d="M60 180 Q100 192 140 180" stroke="${shade(scol,.2)}" stroke-width="2" fill="none"/>`}
+ s+=`<ellipse cx="100" cy="92" rx="39" ry="42" fill="${skin}"/>`;
+ s+=face(st);
+ if(sc)s+=`<path d="M58 92 Q54 44 100 42 Q146 44 142 92 Q136 64 100 60 Q64 64 58 92Z" fill="${scol}"/><path d="M62 74 Q100 54 138 74" stroke="${shade(scol,.2)}" stroke-width="2" fill="none"/>`;
+ else s+=hairFront(st.hair,hc);
+ s+=accessories(st.acc,sc,skin);
+ s+=bagFront(st.bag);
+ return s}
+function svgDoll(st,vb,cls){return `<svg viewBox="${vb||'0 0 200 360'}">${doll(st)}</svg>`}
+
+
+/* ---------- voice ---------- */
+const VM={"hello": [[0, 6.62]], "skin": [[6.92, 1.03], [8.25, 1.23]], "eye": [[9.77, 1.23], [11.3, 1.33]], "face": [[12.93, 1.06], [14.29, 1.13]], "hair": [[15.72, 1.26], [17.29, 1.31], [18.9, 1.17]], "out": [[20.36, 0.88], [21.55, 1.53], [23.38, 0.98]], "color": [[24.66, 1.21], [26.17, 1.18], [27.65, 1.6]], "scarf": [[29.54, 2.57], [32.41, 1.09]], "noscarf": [[33.8, 1.64]], "bag": [[35.74, 1.3], [37.34, 1.33]], "acc": [[38.97, 1.14], [40.42, 1.2], [41.91, 1.51]], "mk": [[43.73, 1.86], [45.88, 1.25], [47.43, 0.99]], "rnd": [[48.72, 2.33], [51.34, 1.56]], "house": [[53.21, 4.45]], "add": [[57.95, 1.02], [59.27, 1.55], [61.12, 0.99], [62.41, 1.15]], "place": [[63.87, 2.62]], "room": [[66.79, 0.94], [68.02, 1.52]], "wall": [[69.84, 1.34], [71.48, 1.21]]};
+const au=new Audio('voice.mp3');au.preload='auto';let vOn=true,vT=null,greeted=false;
+function say(g){if(!vOn||!VM[g])return;const a=VM[g],p=a[Math.random()*a.length|0];try{clearTimeout(vT);au.currentTime=p[0];const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});vT=setTimeout(()=>au.pause(),p[1]*1000+80)}catch(e){}}
+function togVoice(){vOn=!vOn;$('bV').textContent=vOn?'🔊':'🔇';if(!vOn){clearTimeout(vT);au.pause()}else say('hello')}
+document.addEventListener('pointerdown',()=>{if(!greeted){greeted=true;say('hello')}},{once:true});
+const SAYK={skin:'skin',eye:'eye',face:'face',hair:'hair',hc:'color',out:'out',c1:'color',c2:'color',scc:'color',bag:'bag',lip:'mk',bl:'mk',sh:'mk'};
+/* ---------- panel ---------- */
+const TABS=[['face','👧 العروسة'],['hair','💇 الشعر'],['out','👗 الملابس'],['scarf','🧕 الحجاب'],['bag','👜 الشنط'],['acc','💍 إكسسوار'],['mk','💄 مكياج']];
+let tab='face';
+function swatches(arr,key,none,on){let h='<div class="row">';if(none)h+=`<div class="th" style="width:44px;height:44px;font-size:22px" onclick="setv('${key}',-1)">🚫</div>`;arr.forEach((c,i)=>h+=`<div class="sw${st[key]==i?' on':''}" style="background:${c}" onclick="setv('${key}',${i})"></div>`);return h+'</div>'}
+function thumbs(n,key,vb,mk,names){let h='<div class="row">';for(let i=0;i<n;i++){const t=mk(i);h+=`<div class="th${st[key]==i?' on':''}" onclick="setv('${key}',${i})" title="${names?names[i]:''}">${svgDoll(t,vb)}</div>`}return h+'</div>'}
+function panel(){let h='';
+ if(tab=='face'){h+='<div class="lbl">لون البشرة</div>'+swatches(SK,'skin');h+='<div class="lbl">لون العيون</div>'+swatches(EC,'eye');h+='<div class="lbl">شكل الوجه</div>'+thumbs(3,'face','50 40 100 100',i=>Object.assign({},st,{face:i,hair:5,sc:0,acc:[]}))}
+ if(tab=='hair'){h+='<div class="lbl">قصة الشعر</div>'+thumbs(8,'hair','20 10 160 170',i=>Object.assign({},st,{hair:i,sc:0,acc:[]}),HAIRN);h+='<div class="lbl">لون الشعر</div>'+swatches(HC,'hc');if(st.sc>0)h+='<div class="lbl">الحجاب لابسه دلوقتي، اختار «بدون» من تبويب الحجاب علشان الشعر يبان</div>'}
+ if(tab=='out'){h+='<div class="lbl">اختار الطقم</div>'+thumbs(6,'out','10 120 180 240',i=>Object.assign({},st,{out:i,bag:0,acc:[],sc:0,hair:5}),OUTN);h+='<div class="lbl">اللون الأول</div>'+swatches(CL,'c1');h+='<div class="lbl">اللون الثاني</div>'+swatches(CL,'c2')}
+ if(tab=='scarf'){h+='<div class="lbl">الحجاب</div><div class="row"><div class="th'+(st.sc==0?' on':'')+'" onclick="setv(\'sc\',0)">🚫</div>'+[1,2].map(i=>`<div class="th${st.sc==i?' on':''}" onclick="setv('sc',${i})">${svgDoll(Object.assign({},st,{sc:i,acc:[]}),'20 10 160 200')}</div>`).join('')+'</div><div class="lbl">لون الحجاب</div>'+swatches(CL,'scc')}
+ if(tab=='bag'){h+='<div class="lbl">الشنطة</div>'+thumbs(4,'bag','10 120 180 240',i=>Object.assign({},st,{bag:i,acc:[]}),BAGN)}
+ if(tab=='acc'){h+='<div class="lbl">دوس على اللي يعجبك (تقدر تلبس أكتر من واحد)</div><div class="row">';ACCN.forEach((n,i)=>{const on=st.acc.includes(i);h+=`<div class="th${on?' on':''}" style="width:92px" onclick="togAcc(${i})">${svgDoll(Object.assign({},st,{acc:[i],bag:0}),'20 0 160 170')}</div>`});h+='</div>'}
+ if(tab=='mk'){h+='<div class="lbl">أحمر الشفايف</div>'+swatches(LIP,'lip',true);h+='<div class="lbl">أحمر الخدود</div>'+swatches(BL,'bl',true);h+='<div class="lbl">ظلال العيون</div>'+swatches(SHD,'sh',true)}
+ $('panel').innerHTML=h}
+function tabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="tab${tab==t[0]?' on':''}" onclick="tab='${t[0]}';tabs();panel()">${t[1]}</button>`).join('')}
+function setv(k,v){st[k]=v;redraw();panel();if(k=='sc')say(v>0?'scarf':'noscarf');else if(SAYK[k]&&!(k=='bag'&&v==0)&&v!=-1)say(SAYK[k])}
+function togAcc(i){const j=st.acc.indexOf(i);j<0?st.acc.push(i):st.acc.splice(j,1);redraw();panel();if(j<0)say('acc')}
+function redraw(){$('dsv').innerHTML=doll(st);try{localStorage.setItem('dollst',JSON.stringify(st))}catch(e){}if(H&&H.built)renderScene()}
+const R=n=>Math.random()*n|0;
+function rnd(){st=Object.assign(st,{skin:R(6),eye:R(6),face:R(3),hair:R(8),hc:R(9),out:R(6),c1:R(12),c2:R(12),sc:R(3)==0?1+R(2):0,scc:R(12),bag:R(4),acc:[R(7)<6?R(6):0],lip:R(6)-1,bl:R(4)-1,sh:R(6)-1});redraw();panel();say('rnd')}
+
+/* ---------- house ---------- */
+const WALLS=['#fde7ef','#e6f4ff','#fff6d6','#e9f7e3','#efe6ff','#ffe5d4'];
+const FLOORN=['خشب','بلاط','سجاد'];
+const r=(x,y,w,h,f,rx=0,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${extra}/>`;
+const c=(x,y,rr,f)=>`<circle cx="${x}" cy="${y}" r="${rr}" fill="${f}"/>`;
+const ITEMS={
+ sofa:{n:'كنبة',s:()=>r(-80,-48,160,48,'#e57399',16)+r(-72,-90,144,50,'#d4577f',18)+r(-96,-62,30,62,'#d4577f',14)+r(66,-62,30,62,'#d4577f',14)+r(-60,-70,56,30,'#f48fb1',10)+r(4,-70,56,30,'#f48fb1',10)+r(-70,0,10,12,'#7a4a2a')+r(60,0,10,12,'#7a4a2a')},
+ armchair:{n:'كرسي مريح',s:()=>r(-45,-45,90,45,'#9575cd',14)+r(-40,-85,80,50,'#7e57c2',16)+r(-58,-58,22,58,'#7e57c2',10)+r(36,-58,22,58,'#7e57c2',10)},
+ coffee:{n:'ترابيزة',s:()=>r(-50,-36,100,12,'#a1744a',5)+r(-42,-24,8,24,'#7a4a2a')+r(34,-24,8,24,'#7a4a2a')+c(-10,-42,8,'#ff8fb1')+c(6,-42,6,'#ffd54f')},
+ tv:{n:'تلفزيون',s:()=>r(-70,-40,140,40,'#a1744a',6)+r(-55,-120,110,76,'#263238',6)+r(-50,-115,100,66,'#4fc3f7',4)+c(-20,-90,10,'#fff')+c(10,-80,14,'#fff')+r(-8,-44,16,6,'#263238')},
+ books:{n:'مكتبة',s:()=>r(-45,-150,90,150,'#a1744a',6)+[-120,-75,-30].map((y,i)=>r(-38,y-12,76,4,'#7a4a2a')+r(-34,y-34,10,22,['#e57373','#64b5f6','#81c784'][i])+r(-22,y-30,10,18,'#ffd54f')+r(-10,y-36,10,24,'#ba68c8')+r(2,y-28,10,16,'#4db6ac')+r(14,y-34,10,22,'#f06292')).join('')},
+ lamp:{n:'أباجورة',s:()=>r(-4,-90,8,90,'#8d6e63')+r(-18,-6,36,8,'#8d6e63',4)+`<path d="M-26 -88 L26 -88 L16 -130 L-16 -130Z" fill="#ffd54f"/>`},
+ plant:{n:'نبتة',s:()=>`<path d="M-22 -40 L22 -40 L16 0 L-16 0Z" fill="#e57373"/>`+`<ellipse cx="-14" cy="-62" rx="10" ry="26" fill="#66bb6a" transform="rotate(-25 -14 -62)"/><ellipse cx="14" cy="-62" rx="10" ry="26" fill="#66bb6a" transform="rotate(25 14 -62)"/><ellipse cx="0" cy="-70" rx="10" ry="30" fill="#43a047"/>`},
+ rug:{n:'سجادة',s:()=>`<ellipse cx="0" cy="-12" rx="110" ry="22" fill="#f8a5c2"/><ellipse cx="0" cy="-12" rx="84" ry="15" fill="#fff" opacity=".6"/><ellipse cx="0" cy="-12" rx="50" ry="8" fill="#f06292"/>`},
+ window:{n:'شباك',wall:1,s:()=>r(-55,-120,110,120,'#fff',6)+r(-48,-113,96,106,'#9be0ff',3)+r(-2,-113,4,106,'#fff')+r(-48,-62,96,4,'#fff')+c(-25,-88,10,'#fff')+c(0,-84,13,'#fff')+r(-62,-124,18,128,'#f48fb1',6)+r(44,-124,18,128,'#f48fb1',6)},
+ frame:{n:'لوحة',wall:1,s:()=>r(-38,-62,76,62,'#a1744a',4)+r(-32,-56,64,50,'#fff')+`<path d="M-30 -10 L-12 -34 L0 -20 L12 -40 L30 -10Z" fill="#81c784"/>`+c(16,-42,6,'#ffd54f')},
+ clock:{n:'ساعة',wall:1,s:()=>c(0,-34,34,'#fff')+`<circle cx="0" cy="-34" r="34" fill="none" stroke="#ab47bc" stroke-width="5"/><path d="M0 -34 L0 -56 M0 -34 L16 -26" stroke="#4a3a5a" stroke-width="4" stroke-linecap="round"/>`},
+ bed:{n:'سرير',s:()=>r(-90,-60,180,50,'#fff',10)+r(-100,-110,24,110,'#f48fb1',10)+r(76,-80,24,80,'#f48fb1',10)+r(-72,-70,150,30,'#f8bbd0',12)+r(-70,-84,50,24,'#fff',10,'stroke="#eee"')+r(-80,-12,12,14,'#7a4a2a')+r(66,-12,12,14,'#7a4a2a')},
+ wardrobe:{n:'دولاب',s:()=>r(-60,-170,120,170,'#c58f5a',8)+r(-54,-164,52,158,'#b27a45',4)+r(2,-164,52,158,'#b27a45',4)+c(-12,-85,4,'#ffd54f')+c(12,-85,4,'#ffd54f')},
+ night:{n:'كومودينو',s:()=>r(-28,-50,56,50,'#c58f5a',6)+r(-22,-44,44,18,'#b27a45',3)+c(0,-35,3,'#ffd54f')+r(-20,-62,40,12,'#f8bbd0',4)},
+ mirror:{n:'مراية',wall:1,s:()=>`<ellipse cx="0" cy="-70" rx="34" ry="56" fill="#c58f5a"/><ellipse cx="0" cy="-70" rx="28" ry="50" fill="#d9f2ff"/><path d="M-12 -100 L4 -110" stroke="#fff" stroke-width="4"/>`},
+ fridge:{n:'تلاجة',s:()=>r(-40,-170,80,170,'#eceff1',10)+r(-40,-110,80,4,'#b0bec5')+r(-30,-150,6,30,'#90a4ae',3)+r(-30,-100,6,50,'#90a4ae',3)+r(-12,-140,22,16,'#f8bbd0',3)},
+ stove:{n:'بوتجاز',s:()=>r(-45,-86,90,86,'#cfd8dc',6)+r(-36,-60,72,44,'#37474f',5)+r(-30,-54,60,32,'#607d8b',3)+[-26,-9,9,26].map(x=>c(x,-80,4,'#37474f')).join('')},
+ sink:{n:'حوض ومطبخ',s:()=>r(-70,-80,140,80,'#f8bbd0',6)+r(-70,-90,140,12,'#90a4ae',4)+r(-30,-100,60,12,'#607d8b',5)+r(-4,-130,8,34,'#b0bec5')+`<path d="M-4 -130 Q14 -136 14 -118" stroke="#b0bec5" stroke-width="6" fill="none"/>`+r(-62,-70,60,64,'#f48fb1',4)+r(4,-70,60,64,'#f48fb1',4)},
+ dining:{n:'ترابيزة سفرة',s:()=>r(-60,-70,120,12,'#a1744a',5)+r(-52,-58,8,58,'#7a4a2a')+r(44,-58,8,58,'#7a4a2a')+r(-86,-70,20,10,'#e57399',4)+r(-82,-60,6,60,'#7a4a2a')+r(66,-70,20,10,'#e57399',4)+r(76,-60,6,60,'#7a4a2a')+c(-20,-78,10,'#fff')+c(20,-78,10,'#fff')+c(0,-84,8,'#ffb74d')},
+ chair:{n:'كرسي',s:()=>r(-22,-50,44,10,'#e57399',4)+r(-22,-100,10,56,'#e57399',4)+r(-18,-40,6,40,'#7a4a2a')+r(12,-40,6,40,'#7a4a2a')},
+ washer:{n:'غسالة',s:()=>r(-38,-80,76,80,'#eceff1',8)+c(0,-38,24,'#90caf9')+c(0,-38,17,'#bbdefb')+r(-28,-74,24,6,'#90a4ae',3)+c(24,-70,3,'#f06292')},
+ shelf:{n:'رف',wall:1,s:()=>r(-60,-10,120,8,'#a1744a',3)+c(-40,-26,12,'#ffb74d')+r(-18,-38,18,28,'#81c784',4)+r(10,-30,22,20,'#f48fb1',4)+c(44,-22,8,'#ba68c8')},
+ kbed:{n:'سرير بنات',s:()=>r(-70,-46,140,38,'#fff',8)+r(-76,-84,18,84,'#f06292',8)+r(58,-64,18,64,'#f06292',8)+r(-56,-56,110,24,'#ce93d8',10)+r(-54,-66,36,18,'#fff',8)},
+ toybox:{n:'صندوق ألعاب',s:()=>r(-40,-44,80,44,'#ffb74d',6)+r(-44,-54,88,14,'#ff9800',5)+c(-12,-62,10,'#f06292')+r(4,-76,16,24,'#4fc3f7',3)},
+ desk:{n:'مكتب',s:()=>r(-60,-58,120,10,'#c58f5a',4)+r(-54,-48,8,48,'#a1744a')+r(46,-48,8,48,'#a1744a')+r(10,-48,36,30,'#b27a45',3)+r(-40,-84,26,26,'#4fc3f7',3)+r(-4,-70,22,12,'#f06292',2)},
+ teddy:{n:'دبدوب',s:()=>c(0,-24,22,'#c58f5a')+c(0,-62,18,'#c58f5a')+c(-14,-76,7,'#c58f5a')+c(14,-76,7,'#c58f5a')+c(-6,-64,2.5,'#222')+c(6,-64,2.5,'#222')+`<ellipse cx="0" cy="-57" rx="6" ry="4.5" fill="#e8c8a0"/>`+c(-20,-30,8,'#c58f5a')+c(20,-30,8,'#c58f5a')+`<path d="M-8 -44 L0 -38 L8 -44Z M-8 -44 L8 -44Z" fill="#f06292"/>`},
+ dollhouse:{n:'بيت دمى',s:()=>r(-50,-90,100,90,'#f8bbd0',4)+`<path d="M-58 -90 L0 -138 L58 -90Z" fill="#e57399"/>`+r(-40,-76,32,26,'#fff',3)+r(8,-76,32,26,'#fff',3)+r(-14,-36,28,36,'#ab47bc',3)},
+ balloons:{n:'بالونات',s:()=>`<path d="M0 0 L-16 -90 M0 0 L10 -100 M0 0 L28 -88" stroke="#888" stroke-width="2"/><ellipse cx="-16" cy="-110" rx="16" ry="20" fill="#f06292"/><ellipse cx="10" cy="-122" rx="16" ry="20" fill="#4fc3f7"/><ellipse cx="28" cy="-108" rx="16" ry="20" fill="#ffd54f"/>`},
+ ball:{n:'كورة',s:()=>c(0,-18,18,'#ff7043')+`<path d="M-18 -18 H18 M0 -36 V0" stroke="#fff" stroke-width="3"/>`}
+};
+const ROOMS=[{n:'🛋 الصالة',items:['sofa','armchair','coffee','tv','books','lamp','plant','rug','window','frame','clock']},
+ {n:'🛏 غرفة النوم',items:['bed','wardrobe','night','lamp','rug','window','mirror','frame','plant']},
+ {n:'🍳 المطبخ',items:['fridge','stove','sink','dining','chair','washer','shelf','window','clock','plant']},
+ {n:'🧸 غرفة البنات',items:['kbed','toybox','desk','teddy','dollhouse','balloons','ball','rug','window','books','frame']}];
+let H={room:0,built:false,sel:null,rooms:ROOMS.map(()=>({items:[],wall:0,floor:0})),doll:{room:0,x:400,y:455,s:.95,f:1,on:false}};
+try{const s=localStorage.getItem('dollhome');if(s){const o=JSON.parse(s);if(o.rooms&&o.rooms.length==4)Object.assign(H,o)}}catch(e){}
+let uid=Date.now();
+function save(){try{localStorage.setItem('dollhome',JSON.stringify({room:H.room,rooms:H.rooms,doll:H.doll}))}catch(e){}}
+function floorSVG(k){
+ if(k==0){let s=r(0,340,800,160,'#d9a86c');for(let i=0;i<8;i++)s+=r(0,340+i*22,800,2,'#b9884c');for(let i=0;i<14;i++)s+=r(i*60+(i%2)*20,340+(i%3)*22,2,22,'#b9884c');return s}
+ if(k==1){let s=r(0,340,800,160,'#f3f3f3');for(let y=0;y<8;y++)for(let x=0;x<16;x++)if((x+y)%2)s+=r(x*50,340+y*20,50,20,'#cfe9f7');return s}
+ return r(0,340,800,160,'#c8b6e8')+r(0,340,800,160,'url(#dots)')}
+function renderScene(){const R_=H.rooms[H.room];let s=`<defs><pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#fff" opacity=".5"/></pattern></defs>`;
+ s+=r(0,0,800,342,WALLS[R_.wall])+floorSVG(R_.floor)+r(0,334,800,12,'#fff',0,'opacity=".8"');
+ const list=R_.items.slice();if(H.doll.on&&H.doll.room==H.room)list.push({id:'doll',type:'doll',x:H.doll.x,y:H.doll.y,s:H.doll.s,f:H.doll.f});
+ list.forEach(it=>{const body=it.type=='doll'?`<g transform="translate(-100 -360)">${doll(st)}</g>`:ITEMS[it.type].s();
+  s+=`<g data-id="${it.id}" transform="translate(${it.x} ${it.y}) scale(${it.s*(it.f||1)} ${it.s})" style="cursor:grab">${body}</g>`});
+ $('scene').innerHTML=s;H.built=true;
+ if(H.sel){const g=$('scene').querySelector(`[data-id="${H.sel}"]`);if(g){const b=g.getBBox();g.insertAdjacentHTML('beforeend',`<rect x="${b.x-4}" y="${b.y-4}" width="${b.width+8}" height="${b.height+8}" fill="none" stroke="#d6336c" stroke-width="3" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`)}}
+ ctl()}
+function getItem(id){if(id=='doll')return H.doll;return H.rooms[H.room].items.find(i=>i.id==id)}
+function ctl(){const sel=H.sel&&getItem(H.sel);let h=`<button class="btn" onclick="placeDoll()">👧 حط العروسة هنا</button>`;
+ if(sel)h+=`<button class="btn" onclick="sz(1.15)">➕ أكبر</button><button class="btn" onclick="sz(.87)">➖ أصغر</button><button class="btn" onclick="flip()">↔ اقلب</button><button class="btn" onclick="del()">🗑 امسح</button>`;
+ else h+='<span style="font-size:15px">دوس على أي حاجة في الغرفة علشان تحركها أو تكبرها</span>';$('ctl').innerHTML=h}
+function sz(f){const it=getItem(H.sel);if(!it)return;it.s=Math.max(.3,Math.min(2.5,it.s*f));renderScene();save()}
+function flip(){const it=getItem(H.sel);if(!it)return;it.f=(it.f||1)*-1;renderScene();save()}
+function del(){if(H.sel=='doll'){H.doll.on=false}else{const a=H.rooms[H.room].items;a.splice(a.findIndex(i=>i.id==H.sel),1)}H.sel=null;renderScene();save()}
+function placeDoll(){Object.assign(H.doll,{room:H.room,on:true,x:H.doll.room==H.room&&H.doll.on?H.doll.x:400,y:455});H.sel='doll';renderScene();save();say('place')}
+function toHouse(){view('h');placeDoll();say('house')}
+function addItem(t){const wall=ITEMS[t].wall;const it={id:'i'+(uid++),type:t,x:200+R(400),y:wall?250:440,s:1.35,f:1};H.rooms[H.room].items.push(it);H.sel=it.id;renderScene();save();say('add')}
+function houseUI(){
+ $('rooms').innerHTML=ROOMS.map((x,i)=>`<button class="btn${H.room==i?' on':''}" onclick="H.room=${i};H.sel=null;houseUI();say('room')">${x.n}</button>`).join('');
+ const R_=H.rooms[H.room];
+ $('decor').innerHTML='<span>الحيطة:</span>'+WALLS.map((w,i)=>`<div class="sw${R_.wall==i?' on':''}" style="background:${w}" onclick="H.rooms[H.room].wall=${i};renderScene();houseUI();save();say('wall')"></div>`).join('')+'<span style="margin-inline-start:10px">الأرضية:</span>'+FLOORN.map((n,i)=>`<button class="btn${R_.floor==i?' on':''}" style="padding:5px 12px;font-size:15px" onclick="H.rooms[H.room].floor=${i};renderScene();houseUI();save()">${n}</button>`).join('');
+ $('pal').innerHTML=ROOMS[H.room].items.map(t=>`<div class="it" onclick="addItem('${t}')"><svg viewBox="-100 -180 200 200">${ITEMS[t].s()}</svg><span>${ITEMS[t].n}</span></div>`).join('');
+ renderScene()}
+/* drag */
+let drag=null;
+const sc_=$('scene');
+sc_.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-id]');if(!g){H.sel=null;renderScene();return}
+ const id=g.dataset.id;H.sel=id;const it=getItem(id);
+ if(id!='doll'){const a=H.rooms[H.room].items;const k=a.indexOf(it);a.splice(k,1);a.push(it)}
+ const p=pt(e);drag={id,dx:it.x-p.x,dy:it.y-p.y};renderScene();sc_.setPointerCapture(e.pointerId);e.preventDefault()});
+sc_.addEventListener('pointermove',e=>{if(!drag)return;const it=getItem(drag.id);const p=pt(e);it.x=Math.max(0,Math.min(800,p.x+drag.dx));it.y=Math.max(60,Math.min(495,p.y+drag.dy));const g=sc_.querySelector(`[data-id="${drag.id}"]`);if(g)g.setAttribute('transform',`translate(${it.x} ${it.y}) scale(${it.s*(it.f||1)} ${it.s})`)});
+sc_.addEventListener('pointerup',()=>{if(drag){drag=null;save()}});
+function pt(e){const b=sc_.getBoundingClientRect();return{x:(e.clientX-b.left)*800/b.width,y:(e.clientY-b.top)*500/b.height}}
+
+function view(v){$('dollView').style.display=v=='d'?'grid':'none';$('houseView').style.display=v=='h'?'block':'none';$('bD').className='btn'+(v=='d'?' on':'');$('bH').className='btn'+(v=='h'?' on':'');if(v=='h')houseUI()}
+tabs();panel();redraw();
+</script>
+</body>
+</html>
