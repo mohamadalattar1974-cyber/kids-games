@@ -37,6 +37,12 @@ a.btn{text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="bev" filterUnits="userSpaceOnUse" x="-60" y="-60" width="330" height="480"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="1" specularExponent="18" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="225" elevation="50"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feDiffuseLighting in="b" surfaceScale="4" diffuseConstant="1.2" lighting-color="#ffffff" result="df"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="sh"/><feComposite in="sh" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="lit"/><feDropShadow in="lit" dx="2" dy="4" stdDeviation="3" flood-color="#5a2a6a" flood-opacity=".35"/></filter>
+<filter id="bevF" filterUnits="userSpaceOnUse" x="-220" y="-260" width="440" height="300"><feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/><feDiffuseLighting in="b" surfaceScale="4" diffuseConstant="1.2" lighting-color="#fff" result="df"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="sh"/><feSpecularLighting in="b" surfaceScale="4" specularConstant=".9" specularExponent="16" lighting-color="#fff" result="sp"><feDistantLight azimuth="225" elevation="50"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="sh" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="lit"/><feDropShadow in="lit" dx="3" dy="5" stdDeviation="3" flood-color="#000" flood-opacity=".3"/></filter>
+<radialGradient id="hs" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#6a2a2a" stop-opacity=".28"/></radialGradient>
+<linearGradient id="bs" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+</defs></svg>
 <div class="top">
  <h1>👑 بيت العروسة</h1>
  <div>
@@ -72,7 +78,7 @@ const BL=['#ff8fa3','#ffab91','#f48fb1'];
 const SHD=['#b388eb','#64b5f6','#f48fb1','#81c784','#ffd54f'];
 function shade(h,a){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.max(0,Math.min(255,Math.round(x*(1-a))));return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
-let st={skin:1,eye:0,face:0,hair:0,hc:2,out:0,c1:0,c2:5,sc:0,scc:3,bag:0,acc:[],lip:-1,bl:-1,sh:-1};
+let st={skin:1,eye:0,face:0,hair:0,hc:2,out:0,c1:0,c2:5,sc:0,scc:3,shoe:1,shc:0,bag:0,acc:[],lip:-1,bl:-1,sh:-1};
 try{const s=localStorage.getItem('dollst');if(s)st=Object.assign(st,JSON.parse(s))}catch(e){}
 
 /* ---------- doll drawing ---------- */
@@ -93,7 +99,7 @@ function hairFront(i,c){const cap=`<path d="M57 92 Q52 38 100 36 Q148 38 143 92 
 
 function sleeves(c,skin,len=92){let s='';[54,126].forEach(x=>{s+=`<rect x="${x}" y="138" width="20" height="${len}" rx="10" fill="${c}"/><circle cx="${x+10}" cy="${138+len+3}" r="8" fill="${skin}"/>`});return s}
 const OUTN=['فستان طويل','بلوزة وتنورة','بلوزة وبنطلون','عباية','فستان أميرة','هودي وبنطلون'];
-function outfit(i,c1,c2,skin){const d1=shade(c1,.18),d2=shade(c2,.2);const shoes=`<ellipse cx="78" cy="343" rx="17" ry="8" fill="${d2}"/><ellipse cx="122" cy="343" rx="17" ry="8" fill="${d2}"/>`;
+function outfit(i,c1,c2,skin){const d1=shade(c1,.18),d2=shade(c2,.2);const shoes='';
  switch(i){
  case 0:return shoes+`<path d="M72 138 L128 138 L134 200 L152 334 L48 334 L66 200Z" fill="${c1}"/><rect x="66" y="196" width="68" height="9" fill="${c2}"/><path d="M48 326 L152 326 L152 334 L48 334Z" fill="${c2}"/>`+sleeves(c1,skin)+`<path d="M86 138 Q100 152 114 138" fill="${skin}"/>`;
  case 1:return shoes+`<path d="M66 200 L134 200 L152 330 L48 330Z" fill="${c2}"/>`+[70,85,100,115,130].map(x=>`<path d="M${x} 205 L${x+(x-100)*.35} 328" stroke="${d2}" stroke-width="2"/>`).join('')+`<path d="M72 138 L128 138 L133 210 L67 210Z" fill="${c1}"/>`+sleeves(c1,skin)+`<path d="M86 138 Q100 154 114 138" fill="${skin}"/><circle cx="100" cy="170" r="4" fill="${c2}"/>`;
@@ -103,6 +109,15 @@ function outfit(i,c1,c2,skin){const d1=shade(c1,.18),d2=shade(c2,.2);const shoes
  default:return shoes+`<path d="M68 212 L101 212 L98 336 L58 336Z" fill="${c2}"/><path d="M132 212 L99 212 L102 336 L142 336Z" fill="${c2}"/><path d="M70 138 L130 138 L134 218 L66 218Z" fill="${c1}"/><path d="M84 138 Q100 168 116 138 Q100 150 84 138Z" fill="${d1}"/><rect x="84" y="190" width="32" height="18" rx="5" fill="${d1}"/>`+sleeves(c1,skin)+`<path d="M92 138 Q100 146 108 138" fill="${skin}"/>`;
  }}
 const BAGN=['بدون','شنطة ظهر','شنطة يد','شنطة كتف'];
+const SHOEN=['كوتشي','باليرينا','بوت','ماري جين','صندل'];
+function shoeSVG(i,c){const d=shade(c,.25),L=[78,122];let s='';
+ L.forEach((x,k)=>{const f=k?1:-1;
+  if(i==0)s+=`<ellipse cx="${x+f*3}" cy="344" rx="21" ry="10" fill="${c}"/><ellipse cx="${x+f*3}" cy="350" rx="21" ry="5" fill="#fff"/><path d="M${x-8} 340 H${x+8}" stroke="#fff" stroke-width="3"/><path d="M${x-14} 346 Q${x} 340 ${x+14} 346" stroke="#fff" stroke-width="2" fill="none"/>`;
+  else if(i==1)s+=`<ellipse cx="${x+f*3}" cy="344" rx="19" ry="8" fill="${c}"/><circle cx="${x+f*3}" cy="340" r="4" fill="${d}"/>`;
+  else if(i==2)s+=`<path d="M${x-14} 322 H${x+14} V346 Q${x+14+f*10} 346 ${x+14+f*10} 351 H${x-14-f*0} Z" fill="${c}"/><rect x="${x-14}" y="344" width="${28+10}" height="6" rx="3" fill="${d}" transform="translate(${f>0?0:-10} 0)"/>`;
+  else if(i==3)s+=`<ellipse cx="${x+f*3}" cy="344" rx="20" ry="9" fill="${c}"/><path d="M${x-10} 342 H${x+10}" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="342" r="2.5" fill="#fff"/>`;
+  else s+=`<ellipse cx="${x+f*3}" cy="347" rx="20" ry="6" fill="${d}"/><path d="M${x-10} 345 Q${x} 336 ${x+10} 345" stroke="${c}" stroke-width="5" fill="none"/>`});
+ return s}
 function bagBack(b){return b==1?`<rect x="62" y="148" width="76" height="92" rx="16" fill="#7e57c2"/>`:''}
 function bagFront(b){
  if(b==1)return `<path d="M78 140 L78 200 M122 140 L122 200" stroke="#5e3fa5" stroke-width="7" stroke-linecap="round"/><rect x="82" y="214" width="36" height="20" rx="6" fill="#9575cd"/>`;
@@ -130,37 +145,54 @@ function face(st){const skin=SK[st.skin],ec=EC[st.eye],hc=HC[st.hc];let e='';
  e+=st.face==1?`<path d="M90 111 Q100 124 110 111Z" fill="${lipc}"/><path d="M95 114 Q100 119 105 114" fill="#fff" opacity=".7"/>`
   :(st.lip>=0?`<path d="M91 111 Q100 120 109 111 Q100 114 91 111Z" fill="${lipc}" stroke="${lipc}" stroke-width="2" stroke-linejoin="round"/>`:`<path d="M91 111 Q100 119 109 111" stroke="${lipc}" stroke-width="3" fill="none" stroke-linecap="round"/>`);
  return e}
-function doll(st){const skin=SK[st.skin],hc=HC[st.hc],c1=CL[st.c1],c2=CL[st.c2],sc=st.sc>0,scol=CL[st.scc];let s='';
- s+=bagBack(st.bag);
- if(!sc)s+=hairBack(st.hair,hc);
+function doll(st,fx){const skin=SK[st.skin],hc=HC[st.hc],c1=CL[st.c1],c2=CL[st.c2],sc=st.sc>0,scol=CL[st.scc];let s='';
+ const W=x=>fx?`<g filter="url(#bev)">${x}</g>`:x;
+ s+=`<ellipse cx="100" cy="350" rx="78" ry="11" fill="#000" opacity=".16"/>`;
+ s+=W(bagBack(st.bag));
+ if(!sc)s+=W(hairBack(st.hair,hc));
  s+=`<rect x="92" y="118" width="16" height="28" fill="${shade(skin,.06)}"/>`;
- s+=outfit(st.out,c1,c2,skin);
- if(sc){s+=`<path d="M48 92 Q44 28 100 28 Q156 28 152 92 Q160 150 156 192 Q100 206 44 192 Q40 150 48 92Z" fill="${scol}"/>`;
-  if(st.sc==2)for(let k=0;k<14;k++){const a=k*1.7;s+=`<circle cx="${100+Math.cos(a)*48*((k%3)+1)/3.2}" cy="${150+Math.sin(a*2.1)*38}" r="3" fill="#fff" opacity=".8"/>`}
-  s+=`<path d="M60 180 Q100 192 140 180" stroke="${shade(scol,.2)}" stroke-width="2" fill="none"/>`}
- s+=`<ellipse cx="100" cy="92" rx="39" ry="42" fill="${skin}"/>`;
+ s+=W(outfit(st.out,c1,c2,skin));
+ s+=W(shoeSVG(st.shoe,CL[st.shc]));
+ if(sc){let q=`<path d="M48 92 Q44 28 100 28 Q156 28 152 92 Q160 150 156 192 Q100 206 44 192 Q40 150 48 92Z" fill="${scol}"/>`;
+  if(st.sc==2)for(let k=0;k<14;k++){const a=k*1.7;q+=`<circle cx="${100+Math.cos(a)*48*((k%3)+1)/3.2}" cy="${150+Math.sin(a*2.1)*38}" r="3" fill="#fff" opacity=".8"/>`}
+  q+=`<path d="M60 180 Q100 192 140 180" stroke="${shade(scol,.2)}" stroke-width="2" fill="none"/>`;s+=W(q)}
+ s+=W(`<ellipse cx="100" cy="92" rx="39" ry="42" fill="${skin}"/><ellipse cx="100" cy="92" rx="39" ry="42" fill="url(#hs)"/>`);
  s+=face(st);
- if(sc)s+=`<path d="M58 92 Q54 44 100 42 Q146 44 142 92 Q136 64 100 60 Q64 64 58 92Z" fill="${scol}"/><path d="M62 74 Q100 54 138 74" stroke="${shade(scol,.2)}" stroke-width="2" fill="none"/>`;
- else s+=hairFront(st.hair,hc);
+ if(sc)s+=W(`<path d="M58 92 Q54 44 100 42 Q146 44 142 92 Q136 64 100 60 Q64 64 58 92Z" fill="${scol}"/><path d="M62 74 Q100 54 138 74" stroke="${shade(scol,.2)}" stroke-width="2" fill="none"/>`);
+ else s+=W(hairFront(st.hair,hc));
  s+=accessories(st.acc,sc,skin);
- s+=bagFront(st.bag);
+ s+=W(bagFront(st.bag));
  return s}
 function svgDoll(st,vb,cls){return `<svg viewBox="${vb||'0 0 200 360'}">${doll(st)}</svg>`}
 
 
 /* ---------- voice ---------- */
-const VM={"hello": [[0, 6.62]], "skin": [[6.92, 1.03], [8.25, 1.23]], "eye": [[9.77, 1.23], [11.3, 1.33]], "face": [[12.93, 1.06], [14.29, 1.13]], "hair": [[15.72, 1.26], [17.29, 1.31], [18.9, 1.17]], "out": [[20.36, 0.88], [21.55, 1.53], [23.38, 0.98]], "color": [[24.66, 1.21], [26.17, 1.18], [27.65, 1.6]], "scarf": [[29.54, 2.57], [32.41, 1.09]], "noscarf": [[33.8, 1.64]], "bag": [[35.74, 1.3], [37.34, 1.33]], "acc": [[38.97, 1.14], [40.42, 1.2], [41.91, 1.51]], "mk": [[43.73, 1.86], [45.88, 1.25], [47.43, 0.99]], "rnd": [[48.72, 2.33], [51.34, 1.56]], "house": [[53.21, 4.45]], "add": [[57.95, 1.02], [59.27, 1.55], [61.12, 0.99], [62.41, 1.15]], "place": [[63.87, 2.62]], "room": [[66.79, 0.94], [68.02, 1.52]], "wall": [[69.84, 1.34], [71.48, 1.21]]};
-const au=new Audio('2-voice.mp3');au.preload='auto';let vOn=true,vT=null,greeted=false;
+const VM={"hello": [[0, 6.6]], "char": [[6.9, 3.36], [10.56, 3.0], [13.86, 2.0]], "skin": [[16.15, 1.81], [18.27, 1.15]], "eye": [[19.71, 0.86], [20.87, 2.15]], "face": [[23.33, 1.8], [25.43, 1.13]], "hair": [[26.86, 1.18], [28.33, 1.5], [30.13, 1.17]], "out": [[31.6, 2.56], [34.46, 1.62], [36.38, 1.16]], "color": [[37.84, 1.39], [39.53, 1.38], [41.21, 1.47]], "scarf": [[42.99, 2.7], [45.98, 0.9]], "noscarf": [[47.18, 1.78]], "bag": [[49.27, 1.47], [51.04, 1.53]], "shoe": [[52.87, 1.14], [54.31, 1.43], [56.04, 1.65]], "acc": [[58.0, 1.48], [59.78, 1.2], [61.28, 1.29]], "mk": [[62.87, 1.78], [64.95, 1.25], [66.5, 1.4]], "rnd": [[68.2, 2.81], [71.31, 2.41]], "house": [[74.03, 4.66]], "add": [[78.99, 1.48], [80.77, 1.8], [82.87, 1.37], [84.54, 1.13]], "place": [[85.97, 2.76]], "room": [[89.03, 1.13], [90.46, 1.48]], "wall": [[92.24, 1.34], [93.88, 1.46]]};
+const au=new Audio('1-voice.mp3');au.preload='auto';let vOn=true,vT=null,greeted=false;
 function say(g){if(!vOn||!VM[g])return;const a=VM[g],p=a[Math.random()*a.length|0];try{clearTimeout(vT);au.currentTime=p[0];const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});vT=setTimeout(()=>au.pause(),p[1]*1000+80)}catch(e){}}
 function togVoice(){vOn=!vOn;$('bV').textContent=vOn?'🔊':'🔇';if(!vOn){clearTimeout(vT);au.pause()}else say('hello')}
 document.addEventListener('pointerdown',()=>{if(!greeted){greeted=true;say('hello')}},{once:true});
-const SAYK={skin:'skin',eye:'eye',face:'face',hair:'hair',hc:'color',out:'out',c1:'color',c2:'color',scc:'color',bag:'bag',lip:'mk',bl:'mk',sh:'mk'};
+const SAYK={shoe:'shoe',shc:'shoe',skin:'skin',eye:'eye',face:'face',hair:'hair',hc:'color',out:'out',c1:'color',c2:'color',scc:'color',bag:'bag',lip:'mk',bl:'mk',sh:'mk'};
+const CH=[
+{n:'ليلى',skin:0,eye:1,face:0,hair:0,hc:1,out:0,c1:0,c2:5,sc:0,shoe:1,shc:0,acc:[1]},
+{n:'سلمى',skin:1,eye:0,face:1,hair:2,hc:2,out:1,c1:3,c2:8,sc:0,shoe:0,shc:9,acc:[]},
+{n:'نور',skin:2,eye:5,face:0,hair:3,hc:0,out:4,c1:1,c2:0,sc:0,shoe:3,shc:1,acc:[0]},
+{n:'مريم',skin:1,eye:4,face:2,hair:0,hc:1,out:3,c1:11,c2:10,sc:1,scc:1,shoe:1,shc:9,acc:[]},
+{n:'جنى',skin:0,eye:2,face:1,hair:6,hc:3,out:1,c1:6,c2:3,sc:0,shoe:0,shc:2,acc:[5]},
+{n:'ملك',skin:3,eye:0,face:0,hair:7,hc:0,out:5,c1:7,c2:11,sc:0,shoe:0,shc:6,acc:[]},
+{n:'ياسمين',skin:4,eye:4,face:1,hair:1,hc:0,out:0,c1:9,c2:1,sc:0,shoe:2,shc:11,acc:[4]},
+{n:'رنا',skin:2,eye:1,face:2,hair:4,hc:5,out:2,c1:4,c2:3,sc:0,shoe:4,shc:7,acc:[2]},
+{n:'هدى',skin:5,eye:4,face:0,hair:5,hc:0,out:4,c1:6,c2:6,sc:2,scc:0,shoe:3,shc:10,acc:[]},
+{n:'لمار',skin:1,eye:3,face:1,hair:2,hc:7,out:3,c1:2,c2:4,sc:0,shoe:1,shc:8,acc:[3,1]}];
+function pickChar(i){st=Object.assign(st,{scc:3,bag:0,lip:-1,bl:-1,sh:-1},JSON.parse(JSON.stringify(CH[i])));delete st.n;st.ch=i;redraw();panel();say('char')}
 /* ---------- panel ---------- */
-const TABS=[['face','👧 العروسة'],['hair','💇 الشعر'],['out','👗 الملابس'],['scarf','🧕 الحجاب'],['bag','👜 الشنط'],['acc','💍 إكسسوار'],['mk','💄 مكياج']];
-let tab='face';
+const TABS=[['char','👧 الشخصيات'],['face','🎨 الوجه'],['hair','💇 الشعر'],['out','👗 الملابس'],['scarf','🧕 الحجاب'],['shoe','👟 الجزمة'],['bag','👜 الشنط'],['acc','💍 إكسسوار'],['mk','💄 مكياج']];
+let tab='char';
 function swatches(arr,key,none,on){let h='<div class="row">';if(none)h+=`<div class="th" style="width:44px;height:44px;font-size:22px" onclick="setv('${key}',-1)">🚫</div>`;arr.forEach((c,i)=>h+=`<div class="sw${st[key]==i?' on':''}" style="background:${c}" onclick="setv('${key}',${i})"></div>`);return h+'</div>'}
 function thumbs(n,key,vb,mk,names){let h='<div class="row">';for(let i=0;i<n;i++){const t=mk(i);h+=`<div class="th${st[key]==i?' on':''}" onclick="setv('${key}',${i})" title="${names?names[i]:''}">${svgDoll(t,vb)}</div>`}return h+'</div>'}
 function panel(){let h='';
+ if(tab=='char'){h+='<div class="lbl">اختاري عروستك (وبعدين غيري الشعر واللبس والجزمة زي ما تحبي)</div><div class="row">'+CH.map((c,i)=>`<div class="th${st.ch===i?' on':''}" style="width:84px;height:130px;flex-direction:column" onclick="pickChar(${i})"><div style="height:108px;width:100%">${svgDoll(Object.assign({},st,c,{scc:3,bag:0,lip:-1,bl:-1,sh:-1}),'28 14 144 340')}</div><div style="font-size:15px;font-weight:bold;color:#7a4a8a">${c.n}</div></div>`).join('')+'</div>'}
+ if(tab=='shoe'){h+='<div class="lbl">الجزمة</div>'+thumbs(5,'shoe','20 296 160 64',i=>Object.assign({},st,{shoe:i,bag:0,acc:[]}),SHOEN)+'<div class="lbl">لون الجزمة</div>'+swatches(CL,'shc')}
  if(tab=='face'){h+='<div class="lbl">لون البشرة</div>'+swatches(SK,'skin');h+='<div class="lbl">لون العيون</div>'+swatches(EC,'eye');h+='<div class="lbl">شكل الوجه</div>'+thumbs(3,'face','50 40 100 100',i=>Object.assign({},st,{face:i,hair:5,sc:0,acc:[]}))}
  if(tab=='hair'){h+='<div class="lbl">قصة الشعر</div>'+thumbs(8,'hair','20 10 160 170',i=>Object.assign({},st,{hair:i,sc:0,acc:[]}),HAIRN);h+='<div class="lbl">لون الشعر</div>'+swatches(HC,'hc');if(st.sc>0)h+='<div class="lbl">الحجاب لابسه دلوقتي، اختار «بدون» من تبويب الحجاب علشان الشعر يبان</div>'}
  if(tab=='out'){h+='<div class="lbl">اختار الطقم</div>'+thumbs(6,'out','10 120 180 240',i=>Object.assign({},st,{out:i,bag:0,acc:[],sc:0,hair:5}),OUTN);h+='<div class="lbl">اللون الأول</div>'+swatches(CL,'c1');h+='<div class="lbl">اللون الثاني</div>'+swatches(CL,'c2')}
@@ -172,7 +204,7 @@ function panel(){let h='';
 function tabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="tab${tab==t[0]?' on':''}" onclick="tab='${t[0]}';tabs();panel()">${t[1]}</button>`).join('')}
 function setv(k,v){st[k]=v;redraw();panel();if(k=='sc')say(v>0?'scarf':'noscarf');else if(SAYK[k]&&!(k=='bag'&&v==0)&&v!=-1)say(SAYK[k])}
 function togAcc(i){const j=st.acc.indexOf(i);j<0?st.acc.push(i):st.acc.splice(j,1);redraw();panel();if(j<0)say('acc')}
-function redraw(){$('dsv').innerHTML=doll(st);try{localStorage.setItem('dollst',JSON.stringify(st))}catch(e){}if(H&&H.built)renderScene()}
+function redraw(){$('dsv').innerHTML=doll(st,true);try{localStorage.setItem('dollst',JSON.stringify(st))}catch(e){}if(H&&H.built)renderScene()}
 const R=n=>Math.random()*n|0;
 function rnd(){st=Object.assign(st,{skin:R(6),eye:R(6),face:R(3),hair:R(8),hc:R(9),out:R(6),c1:R(12),c2:R(12),sc:R(3)==0?1+R(2):0,scc:R(12),bag:R(4),acc:[R(7)<6?R(6):0],lip:R(6)-1,bl:R(4)-1,sh:R(6)-1});redraw();panel();say('rnd')}
 
@@ -227,7 +259,7 @@ function floorSVG(k){
 function renderScene(){const R_=H.rooms[H.room];let s=`<defs><pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#fff" opacity=".5"/></pattern></defs>`;
  s+=r(0,0,800,342,WALLS[R_.wall])+floorSVG(R_.floor)+r(0,334,800,12,'#fff',0,'opacity=".8"');
  const list=R_.items.slice();if(H.doll.on&&H.doll.room==H.room)list.push({id:'doll',type:'doll',x:H.doll.x,y:H.doll.y,s:H.doll.s,f:H.doll.f});
- list.forEach(it=>{const body=it.type=='doll'?`<g transform="translate(-100 -360)">${doll(st)}</g>`:ITEMS[it.type].s();
+ list.forEach(it=>{const body=it.type=='doll'?`<g transform="translate(-100 -360)">${doll(st,true)}</g>`:`<g filter="url(#bevF)">${ITEMS[it.type].s()}</g>`;
   s+=`<g data-id="${it.id}" transform="translate(${it.x} ${it.y}) scale(${it.s*(it.f||1)} ${it.s})" style="cursor:grab">${body}</g>`});
  $('scene').innerHTML=s;H.built=true;
  if(H.sel){const g=$('scene').querySelector(`[data-id="${H.sel}"]`);if(g){const b=g.getBBox();g.insertAdjacentHTML('beforeend',`<rect x="${b.x-4}" y="${b.y-4}" width="${b.width+8}" height="${b.height+8}" fill="none" stroke="#d6336c" stroke-width="3" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`)}}
