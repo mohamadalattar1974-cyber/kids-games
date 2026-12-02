@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ركن اللعب</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(#8fd3ff,#d6f5ff 60%,#b9f0a8);min-height:100vh;color:#333;overflow-x:hidden}
+h1{margin:0;font-size:clamp(28px,6vw,48px);color:#ff5a5f;text-shadow:2px 2px #fff}
+header{text-align:center;padding:16px 8px 4px}
+.sub{font-size:20px;margin:6px 0}
+#menu{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:16px}
+.card{width:240px;background:#fff;border-radius:28px;padding:20px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.15);cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.95)}
+.card .ic{font-size:70px}
+.card .t{font-size:26px;font-weight:bold;margin-top:6px}
+.c1{background:#ffe3a3}.c2{background:#ffc6d9}.c3{background:#c8f0c0}
+#game{display:none;padding:8px 12px 30px;max-width:760px;margin:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:24px;font-weight:bold}
+.btn{font-size:22px;border:0;border-radius:20px;padding:10px 22px;background:#ff5a5f;color:#fff;font-family:inherit;box-shadow:0 5px 0 #c23b40;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c23b40}
+.btn.g{background:#2db84d;box-shadow:0 5px 0 #1d8a37}
+/* memory */
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:ltr}
+.mc{aspect-ratio:1;perspective:600px;cursor:pointer}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mc.flip .in{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-size:clamp(34px,9vw,64px);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.mc .b{background:linear-gradient(135deg,#7b61ff,#ff7bd5);color:#fff}
+.mc .f{background:#fff;transform:rotateY(180deg)}
+.mc.done .f{background:#c8f7c5}
+/* balloons */
+#sky{position:relative;height:60vh;min-height:360px;background:linear-gradient(#6ec6ff,#e6f8ff);border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 4px #fff}
+.bal{position:absolute;bottom:-90px;width:70px;height:88px;border-radius:50% 50% 48% 48%;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;box-shadow:inset -8px -8px 0 rgba(0,0,0,.12)}
+.bal:after{content:"";position:absolute;bottom:-14px;left:50%;width:2px;height:16px;background:#777}
+.pop{position:absolute;font-size:44px;pointer-events:none;animation:pp .5s forwards}
+@keyframes pp{to{transform:scale(2);opacity:0}}
+/* animals */
+#q{text-align:center}
+#speaker{font-size:90px;cursor:pointer;background:#fff;border-radius:50%;width:150px;height:150px;margin:10px auto;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+#speaker:active{transform:scale(.93)}
+#opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.opt{background:#fff;border-radius:22px;padding:12px 4px;font-size:64px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.opt small{display:block;font-size:20px;margin-top:2px}
+.opt.ok{background:#8ef08e}.opt.no{background:#ffb0b0;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#msg{text-align:center;font-size:30px;font-weight:bold;min-height:44px;color:#d6336c;margin:8px}
+.win{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9}
+.win div{background:#fff;border-radius:30px;padding:28px 36px;text-align:center;font-size:30px}
+.win .big{font-size:80px}
+</style>
+</head>
+<body>
+<header><h1>🎈 ركن اللعب 🎈</h1><div class="sub">اختار لعبة وابدأ المرح!</div></header>
+<div id="menu">
+ <div class="card c1" onclick="go('mem')"><div class="ic">🃏</div><div class="t">ورق الذاكرة</div></div>
+ <div class="card c2" onclick="go('bal')"><div class="ic">🎈</div><div class="t">فرقع البالونات</div></div>
+ <div class="card c3" onclick="go('ani')"><div class="ic">🐮</div><div class="t">مين بيقول كده؟</div></div>
+</div>
+
+<div id="game">
+ <div class="bar"><button class="btn" onclick="home()">⬅ رجوع</button><span id="score"></span></div>
+ <div id="area"></div>
+</div>
+<div class="win" id="win"><div><div class="big" id="wbig">🏆</div><div id="wtxt">برافو!</div><br><button class="btn g" id="again">العب تاني</button> <button class="btn" onclick="home()">القائمة</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const AC=window.AudioContext||window.webkitAudioContext;let ctx;
+function ac(){if(!ctx)ctx=new AC();if(ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,d=.15,type='sine',t0=0,vol=.25,f2){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime+t0);if(f2)o.frequency.linearRampToValueAtTime(f2,c.currentTime+t0+d);g.gain.setValueAtTime(vol,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.02)}
+function noise(d=.12,vol=.3){const c=ac(),b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(c.destination);s.start()}
+const good=()=>{tone(660,.12,'triangle');tone(880,.18,'triangle',.1)};
+const bad=()=>tone(200,.25,'sawtooth',0,.15,120);
+const win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',i*.12));
+const ANI={
+ cow:{e:'🐮',n:'بقرة',s:()=>{tone(150,.7,'sawtooth',0,.25,110);tone(300,.7,'square',0,.05,220)}},
+ cat:{e:'🐱',n:'قطة',s:()=>{tone(700,.5,'triangle',0,.3,1000);tone(1000,.3,'triangle',.5,.25,600)}},
+ dog:{e:'🐶',n:'كلب',s:()=>{[0,.25].forEach(t=>{tone(300,.15,'sawtooth',t,.3,180);noise(.08,.2)})}},
+ duck:{e:'🦆',n:'بطة',s:()=>{[0,.22,.44].forEach(t=>tone(450,.15,'square',t,.2,350))}},
+ lion:{e:'🦁',n:'أسد',s:()=>{tone(90,1.2,'sawtooth',0,.35,60);noise(1,.12)}},
+ bird:{e:'🐤',n:'كتكوت',s:()=>{[0,.15,.3,.45].forEach(t=>tone(1800,.08,'sine',t,.25,2400))}},
+ sheep:{e:'🐑',n:'خروف',s:()=>{tone(400,.8,'sawtooth',0,.2,380);tone(412,.8,'sawtooth',0,.2,392)}},
+ frog:{e:'🐸',n:'ضفدع',s:()=>{[0,.2,.4].forEach(t=>tone(180,.12,'square',t,.25,260))}},
+ mouse:{e:'🐭',n:'فار',s:()=>{[0,.1,.2].forEach(t=>tone(2200,.07,'sine',t,.2,2800))}},
+ horse:{e:'🐴',n:'حصان',s:()=>{tone(500,.9,'sawtooth',0,.2,900);tone(900,.5,'sawtooth',.9,.2,350)}}
+};
+const keys=Object.keys(ANI);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+let timers=[];
+function clear(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$('win').style.display='none'}
+function home(){clear();$('game').style.display='none';document.querySelector('header').style.display='';$('menu').style.display='flex'}
+function go(g){ac();clear();$('menu').style.display='none';document.querySelector('header').style.display='none';$('game').style.display='block';({mem,bal,ani})[g]()}
+function end(txt,big,fn){win();$('wtxt').textContent=txt;$('wbig').textContent=big;$('again').onclick=()=>{$('win').style.display='none';fn()};$('win').style.display='flex'}
+
+/* 1 memory */
+function mem(){
+ clear();
+ const pick=shuffle(keys).slice(0,6);let cards=shuffle(pick.concat(pick));let open=[],moves=0,found=0,lock=false;
+ $('area').innerHTML='<div id="grid"></div>';
+ $('score').textContent='حركات: 0';
+ cards.forEach(k=>{const d=document.createElement('div');d.className='mc';d.innerHTML='<div class="in"><div class="b">❓</div><div class="f">'+ANI[k].e+'</div></div>';
+  d.onclick=()=>{if(lock||d.classList.contains('flip'))return;d.classList.add('flip');tone(500,.08,'triangle');open.push([d,k]);
+   if(open.length==2){moves++;$('score').textContent='حركات: '+moves;lock=true;const[[a,ka],[b,kb]]=open;open=[];
+    if(ka==kb){setTimeout(()=>{a.classList.add('done');b.classList.add('done');good();ANI[ka].s();found++;lock=false;if(found==6)setTimeout(()=>end('برافو! خلصت في '+moves+' حركة','🏆',mem),700)},450)}
+    else setTimeout(()=>{a.classList.remove('flip');b.classList.remove('flip');lock=false},900)}};
+  $('grid').appendChild(d)});
+}
+
+/* 2 balloons */
+function bal(){
+ clear();let sc=0,left=30,spawned=0;
+ $('area').innerHTML='<div id="sky"></div>';
+ const upd=()=>$('score').textContent='⭐ '+sc+'   ⏱ '+left;upd();
+ const cols=['#ff5a5f','#ffd23f','#3fc1ff','#7bd96a','#c77dff','#ff9f43'];
+ function spawn(){const b=document.createElement('div');b.className='bal';const sky=$('sky');if(!sky)return;
+  b.style.background=cols[Math.random()*cols.length|0];b.style.left=Math.random()*(sky.clientWidth-80)+'px';
+  const star=Math.random()<.2;b.textContent=star?'⭐':'';
+  const dur=4000+Math.random()*3000;b.style.transition='bottom '+dur+'ms linear';sky.appendChild(b);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.bottom=(sky.clientHeight+100)+'px'));
+  const pop=e=>{e.preventDefault();if(!b.parentNode)return;const r=b.getBoundingClientRect(),s=sky.getBoundingClientRect();
+   const p=document.createElement('div');p.className='pop';p.textContent=star?'✨+3':'💥';p.style.left=(r.left-s.left)+'px';p.style.top=(r.top-s.top)+'px';sky.appendChild(p);setTimeout(()=>p.remove(),500);
+   b.remove();sc+=star?3:1;star?good():(noise(.08,.3),tone(900,.06,'triangle'));upd()};
+  b.addEventListener('pointerdown',pop);setTimeout(()=>b.remove(),dur+200)}
+ timers.push(setInterval(spawn,650));spawn();
+ timers.push(setInterval(()=>{left--;upd();if(left<=0){clear();end('عدد النجوم: '+sc+' ⭐',sc>=25?'🏆':'🎉',bal)}},1000));
+}
+
+/* 3 animals */
+function ani(){
+ clear();let sc=0,round=0,cur;const N=8;
+ $('area').innerHTML='<div id="q"><div style="font-size:26px">اسمع الصوت ودوس على الحيوان!</div><div id="speaker">🔊</div><div id="msg"></div><div id="opts"></div></div>';
+ function next(){if(round==N){end('جبت '+sc+' من '+N+' صح','🏆',ani);return}
+  round++;$('score').textContent='⭐ '+sc+' / '+N;$('msg').textContent='';
+  const o=shuffle(keys).slice(0,3);cur=o[Math.random()*3|0];
+  $('opts').innerHTML='';
+  o.forEach(k=>{const d=document.createElement('div');d.className='opt';d.innerHTML=ANI[k].e+'<small>'+ANI[k].n+'</small>';
+   d.onclick=()=>{if(d.dataset.l)return;if(k==cur){document.querySelectorAll('.opt').forEach(x=>x.dataset.l=1);d.classList.add('ok');sc++;good();$('msg').textContent='صح! 🎉 '+ANI[k].n;$('score').textContent='⭐ '+sc+' / '+N;timers.push(setTimeout(next,1300))}
+    else{d.classList.add('no');bad();$('msg').textContent='جرب تاني 🙂';setTimeout(()=>d.classList.remove('no'),400)}};
+   $('opts').appendChild(d)});
+  setTimeout(()=>ANI[cur].s(),300)}
+ $('speaker').onclick=()=>ANI[cur].s();
+ next();
+}
+</script>
+</body>
+</html>
