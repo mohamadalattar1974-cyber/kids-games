@@ -56,7 +56,7 @@ header{text-align:center;padding:16px 8px 4px}
 <div id="menu">
  <div class="card c1" onclick="go('mem')"><div class="ic">🃏</div><div class="t">ورق الذاكرة</div></div>
  <div class="card c2" onclick="go('bal')"><div class="ic">🎈</div><div class="t">فرقع البالونات</div></div>
- <div class="card c3" onclick="go('ani')"><div class="ic">🐮</div><div class="t">مين بيقول كده؟</div></div>
+ <div class="card c3" onclick="go('cnt')"><div class="ic">🍎</div><div class="t">عد الفاكهة</div></div>
 </div>
 
 <div id="game">
@@ -74,24 +74,13 @@ function noise(d=.12,vol=.3){const c=ac(),b=c.createBuffer(1,c.sampleRate*d,c.sa
 const good=()=>{tone(660,.12,'triangle');tone(880,.18,'triangle',.1)};
 const bad=()=>tone(200,.25,'sawtooth',0,.15,120);
 const win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',i*.12));
-const ANI={
- cow:{e:'🐮',n:'بقرة',s:()=>{tone(150,.7,'sawtooth',0,.25,110);tone(300,.7,'square',0,.05,220)}},
- cat:{e:'🐱',n:'قطة',s:()=>{tone(700,.5,'triangle',0,.3,1000);tone(1000,.3,'triangle',.5,.25,600)}},
- dog:{e:'🐶',n:'كلب',s:()=>{[0,.25].forEach(t=>{tone(300,.15,'sawtooth',t,.3,180);noise(.08,.2)})}},
- duck:{e:'🦆',n:'بطة',s:()=>{[0,.22,.44].forEach(t=>tone(450,.15,'square',t,.2,350))}},
- lion:{e:'🦁',n:'أسد',s:()=>{tone(90,1.2,'sawtooth',0,.35,60);noise(1,.12)}},
- bird:{e:'🐤',n:'كتكوت',s:()=>{[0,.15,.3,.45].forEach(t=>tone(1800,.08,'sine',t,.25,2400))}},
- sheep:{e:'🐑',n:'خروف',s:()=>{tone(400,.8,'sawtooth',0,.2,380);tone(412,.8,'sawtooth',0,.2,392)}},
- frog:{e:'🐸',n:'ضفدع',s:()=>{[0,.2,.4].forEach(t=>tone(180,.12,'square',t,.25,260))}},
- mouse:{e:'🐭',n:'فار',s:()=>{[0,.1,.2].forEach(t=>tone(2200,.07,'sine',t,.2,2800))}},
- horse:{e:'🐴',n:'حصان',s:()=>{tone(500,.9,'sawtooth',0,.2,900);tone(900,.5,'sawtooth',.9,.2,350)}}
-};
+const ANI={cow:{e:'🐮'},cat:{e:'🐱'},dog:{e:'🐶'},duck:{e:'🦆'},lion:{e:'🦁'},bird:{e:'🐤'},sheep:{e:'🐑'},frog:{e:'🐸'},mouse:{e:'🐭'},horse:{e:'🐴'}};
 const keys=Object.keys(ANI);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 let timers=[];
 function clear(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];$('win').style.display='none'}
 function home(){clear();$('game').style.display='none';document.querySelector('header').style.display='';$('menu').style.display='flex'}
-function go(g){ac();clear();$('menu').style.display='none';document.querySelector('header').style.display='none';$('game').style.display='block';({mem,bal,ani})[g]()}
+function go(g){ac();clear();$('menu').style.display='none';document.querySelector('header').style.display='none';$('game').style.display='block';({mem,bal,cnt})[g]()}
 function end(txt,big,fn){win();$('wtxt').textContent=txt;$('wbig').textContent=big;$('again').onclick=()=>{$('win').style.display='none';fn()};$('win').style.display='flex'}
 
 /* 1 memory */
@@ -103,7 +92,7 @@ function mem(){
  cards.forEach(k=>{const d=document.createElement('div');d.className='mc';d.innerHTML='<div class="in"><div class="b">❓</div><div class="f">'+ANI[k].e+'</div></div>';
   d.onclick=()=>{if(lock||d.classList.contains('flip'))return;d.classList.add('flip');tone(500,.08,'triangle');open.push([d,k]);
    if(open.length==2){moves++;$('score').textContent='حركات: '+moves;lock=true;const[[a,ka],[b,kb]]=open;open=[];
-    if(ka==kb){setTimeout(()=>{a.classList.add('done');b.classList.add('done');good();ANI[ka].s();found++;lock=false;if(found==6)setTimeout(()=>end('برافو! خلصت في '+moves+' حركة','🏆',mem),700)},450)}
+    if(ka==kb){setTimeout(()=>{a.classList.add('done');b.classList.add('done');good();found++;lock=false;if(found==6)setTimeout(()=>end('برافو! خلصت في '+moves+' حركة','🏆',mem),700)},450)}
     else setTimeout(()=>{a.classList.remove('flip');b.classList.remove('flip');lock=false},900)}};
   $('grid').appendChild(d)});
 }
@@ -127,20 +116,20 @@ function bal(){
  timers.push(setInterval(()=>{left--;upd();if(left<=0){clear();end('عدد النجوم: '+sc+' ⭐',sc>=25?'🏆':'🎉',bal)}},1000));
 }
 
-/* 3 animals */
-function ani(){
- clear();let sc=0,round=0,cur;const N=8;
- $('area').innerHTML='<div id="q"><div style="font-size:26px">اسمع الصوت ودوس على الحيوان!</div><div id="speaker">🔊</div><div id="msg"></div><div id="opts"></div></div>';
- function next(){if(round==N){end('جبت '+sc+' من '+N+' صح','🏆',ani);return}
-  round++;$('score').textContent='⭐ '+sc+' / '+N;$('msg').textContent='';
-  const o=shuffle(keys).slice(0,3);cur=o[Math.random()*3|0];
+/* 3 counting fruits */
+function cnt(){
+ clear();let sc=0,round=0;const N=8;const F=['🍎','🍌','🍇','🍓','🍊','🍉','🍐','🍒'];const AR=['','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+ $('area').innerHTML='<div id="q"><div style="font-size:28px;font-weight:bold">كام فاكهة عندك؟</div><div id="fr" style="background:#fff;border-radius:24px;min-height:200px;margin:12px 0;padding:14px;font-size:clamp(44px,12vw,70px);line-height:1.25;box-shadow:0 6px 0 rgba(0,0,0,.15)"></div><div id="msg"></div><div id="opts"></div></div>';
+ function next(){if(round==N){end('جبت '+sc+' من '+N+' صح','🏆',cnt);return}
+  round++;$('msg').textContent='';$('score').textContent='⭐ '+sc+' / '+N;
+  const n=1+(Math.random()*9|0),f=F[Math.random()*F.length|0];
+  $('fr').textContent=f.repeat(n);
+  let o=[n];while(o.length<3){const x=1+(Math.random()*9|0);if(!o.includes(x))o.push(x)}o=shuffle(o);
   $('opts').innerHTML='';
-  o.forEach(k=>{const d=document.createElement('div');d.className='opt';d.innerHTML=ANI[k].e+'<small>'+ANI[k].n+'</small>';
-   d.onclick=()=>{if(d.dataset.l)return;if(k==cur){document.querySelectorAll('.opt').forEach(x=>x.dataset.l=1);d.classList.add('ok');sc++;good();$('msg').textContent='صح! 🎉 '+ANI[k].n;$('score').textContent='⭐ '+sc+' / '+N;timers.push(setTimeout(next,1300))}
-    else{d.classList.add('no');bad();$('msg').textContent='جرب تاني 🙂';setTimeout(()=>d.classList.remove('no'),400)}};
-   $('opts').appendChild(d)});
-  setTimeout(()=>ANI[cur].s(),300)}
- $('speaker').onclick=()=>ANI[cur].s();
+  o.forEach(k=>{const d=document.createElement('div');d.className='opt';d.style.fontSize='72px';d.textContent=AR[k];
+   d.onclick=()=>{if(d.dataset.l)return;if(k==n){document.querySelectorAll('.opt').forEach(x=>x.dataset.l=1);d.classList.add('ok');sc++;good();$('msg').textContent='صح! 🎉 '+n;$('score').textContent='⭐ '+sc+' / '+N;timers.push(setTimeout(next,1300))}
+    else{d.classList.add('no');bad();$('msg').textContent='عدهم تاني 🙂';setTimeout(()=>d.classList.remove('no'),400)}};
+   $('opts').appendChild(d)})}
  next();
 }
 </script>
